@@ -1,6 +1,6 @@
 // Gera os cartões SVG do README: node tools/build.mjs
 // (o gráfico de contribuições é gerado à parte, em .github/scripts/contributions.mjs)
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { C, esc, t, art, frames, rain, frame, arrow, rng } from './lib.mjs';
@@ -11,6 +11,10 @@ const save = (name, svg) => { writeFileSync(join(OUT, name), svg, 'utf8'); conso
 
 const EMAIL = 'jonygorodb@gmail.com';
 const GITHUB = 'github.com/ygoroliveira-fl';
+const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'icons.json'), 'utf8')).icons;
+// logo monocromática (Simple Icons, 24x24) posicionada em x,y
+const logo = (name, x, y, size, color = C.white) =>
+  `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" style="color:${color}">${ICONS[name]}</svg>`;
 
 /* ---------------------------------------------------------------- hero */
 {
@@ -56,17 +60,17 @@ const GITHUB = 'github.com/ygoroliveira-fl';
     `<text x="48" y="262" font-size="22"><tspan fill="${C.dim}">&gt; </tspan><tspan fill="${C.white}">analista de dados</tspan></text>` +
     t(48, 312, 'transformo dados em decisão: consulta, tratamento, modelagem e painel.', { size: 16, fill: C.body }) +
     t(48, 338, 'do banco de dados ao dashboard no power bi, com automação no meio.', { size: 16, fill: C.body }) +
-    t(48, 368, `${GITHUB} · ${EMAIL}`, { size: 13, fill: C.dim }) +
+    t(48, 368, `${GITHUB} · in/jon-ygor-oliveira · @ygorolivr · ${EMAIL}`, { size: 13, fill: C.dim }) +
     `<path d="M48 392H832" stroke="#3a3a3a" stroke-dasharray="3 5"/>` +
     t(48, 426, '$ cat sobre.txt', { size: 14, fill: C.body }) +
     t(48, 456, 'Banco de dados e SQL para extrair e modelar; Power BI e Excel para analisar', { size: 15, fill: C.white }) +
-    t(48, 480, 'e apresentar; Python para tratar e automatizar; n8n para fluxos e integrações.', { size: 15, fill: C.white }) +
+    t(48, 480, 'e apresentar; Python para tratar e automatizar; n8n e Power Automate para fluxos.', { size: 15, fill: C.white }) +
     t(48, 504, 'Do dado bruto ao painel que alguém usa todo dia.', { size: 15, fill: C.white }) +
     t(48, 534, '$', { size: 14, fill: C.body }) + `<rect class="bk" x="64" y="521" width="9" height="16" fill="${C.white}"/>`;
 
   save('hero.svg', frame({
     h: H, left: '~/ygor',
-    title: `ygor · analista de dados · transformo dados em decisão: consulta, tratamento, modelagem e painel. Banco de dados e SQL, Power BI, Excel, Python e n8n. ${EMAIL}`,
+    title: `ygor · analista de dados · transformo dados em decisão: consulta, tratamento, modelagem e painel. Banco de dados e SQL, Power BI, Excel, Python, n8n e Power Automate. ${EMAIL}`,
     right: `<circle class="bk" cx="656" cy="24" r="3.5" fill="${C.white}"/>` + t(856, 29, 'dados · bi · automação', { size: 14, fill: C.head, anchor: 'end' }),
     css: r.css +
       '.bk{animation:bk 1.1s steps(1,end) infinite}@keyframes bk{0%{opacity:1}50%,100%{opacity:0}}' +
@@ -88,10 +92,10 @@ const button = (name, label, icon) => {
 };
 button('email', 'email',
   `<g fill="none" stroke="${C.white}" stroke-width="1.5"><rect x="16" y="14" width="19" height="15" rx="2"/><path d="M17 15.5l8.5 7 8.5-7"/></g>`);
-button('github', 'github',
-  t(14, 27.5, '</>', { size: 13, fill: C.white }));
-button('spotify', 'spotify',
-  `<circle cx="25" cy="22" r="9" fill="none" stroke="${C.white}" stroke-width="1.5"/><g fill="none" stroke="${C.white}" stroke-linecap="round"><path d="M20 19.5q5-2 10 .5" stroke-width="1.5"/><path d="M20.8 22.5q4.2-1.5 8.4.4" stroke-width="1.3"/><path d="M21.6 25.3q3.4-1 6.8.3" stroke-width="1.1"/></g>`);
+button('github', 'github', logo('github', 16, 13, 18));
+button('linkedin', 'linkedin', logo('linkedin', 16, 13, 18));
+button('instagram', 'instagram', logo('instagram', 16, 13, 18));
+button('spotify', 'spotify', logo('spotify', 16, 13, 18));
 
 /* ------------------------------------------------------------ projetos */
 function project({ file, n, slug, name, desc, tags, artBody, css = '', title }) {
@@ -175,30 +179,24 @@ const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0
 
 /* --------------------------------------------------------------- stack */
 {
-  const rows = [
-    ['banco-de-dados/', 'sql · postgresql · mysql · modelagem'],
-    ['power-bi/', 'dashboards · relatórios · indicadores'],
-    ['excel/', 'planilhas · tabelas dinâmicas · fórmulas'],
-    ['python/', 'tratamento · análise · automação'],
-    ['n8n/', 'fluxos · integrações · webhooks'],
+  const items = [
+    ['postgresql', 'PostgreSQL'], ['mysql', 'MySQL'], ['microsoftsqlserver', 'SQL Server'], ['powerbi', 'Power BI'],
+    ['microsoftexcel', 'Excel'], ['powerautomate', 'Power Automate'], ['python', 'Python'], ['n8n', 'n8n'],
   ];
-  const H = 84 + rows.length * 32 + 26;
-  let body = '';
-  rows.forEach(([dir, what], i) => {
-    const y = 84 + i * 32;
-    body += `<g class="ln" style="animation-delay:${(i * 0.25).toFixed(2)}s">` +
-      t(40, y, 'drwxr-xr-x', { size: 15, fill: C.dim }) +
-      t(160, y, dir, { size: 16, fill: C.white, weight: 600 }) +
-      t(360, y, what, { size: 15, fill: C.head }) + '</g>';
+  const W = 880, H = 186, step = (W - 80) / items.length;
+  let body = `<defs><linearGradient id="gl"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".045"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  items.forEach(([icon, label], i) => {
+    const cx = 40 + step * i + step / 2;
+    body += `<g class="ic" style="animation-delay:${(i * 0.22).toFixed(2)}s">${logo(icon, (cx - 20).toFixed(1), 76, 40)}</g>` +
+      t(cx.toFixed(1), 150, label, { size: 13, fill: C.head, anchor: 'middle' });
   });
-  const yEnd = 84 + rows.length * 32;
-  body += t(40, yEnd, '$', { size: 14, fill: C.body }) + `<rect class="bk" x="56" y="${yEnd - 13}" width="9" height="16" fill="${C.white}"/>`;
+  body += `<g clip-path="url(#fc)"><rect class="gl" x="-160" y="47" width="120" height="${H - 48}" fill="url(#gl)"/></g>`;
   save('stack.svg', frame({
-    h: H, left: '[04] $ ls -l ~/stack',
-    title: 'Stack: banco de dados (SQL, PostgreSQL, MySQL, modelagem), Power BI, Excel, Python e n8n',
-    right: t(856, 29, `${rows.length} itens`, { size: 14, fill: C.head, anchor: 'end' }),
-    css: '.ln{animation:ln .6s ease both}@keyframes ln{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}' +
-      '.bk{animation:bk 1.1s steps(1,end) infinite}@keyframes bk{0%{opacity:1}50%,100%{opacity:0}}',
+    w: W, h: H, left: '[04] $ ls ~/stack',
+    title: 'Stack: ' + items.map(([, l]) => l).join(', '),
+    right: t(856, 29, `${items.length} itens`, { size: 14, fill: C.head, anchor: 'end' }),
+    css: '.ic{animation:ic 3.4s ease-in-out infinite}@keyframes ic{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}' +
+      '.gl{animation:gl 6s ease-in-out infinite}@keyframes gl{0%{transform:translateX(0) skewX(-12deg)}60%,100%{transform:translateX(1140px) skewX(-12deg)}}',
     body,
   }));
 }
