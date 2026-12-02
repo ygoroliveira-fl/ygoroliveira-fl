@@ -1,13 +1,34 @@
 // Gera os cartões SVG do README: node tools/build.mjs
 // (o gráfico de contribuições é gerado à parte, em .github/scripts/contributions.mjs)
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { C, esc, t, art, frames, rain, frame, arrow, rng } from './lib.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ascii');
 mkdirSync(OUT, { recursive: true });
-const save = (name, svg) => { writeFileSync(join(OUT, name), svg, 'utf8'); console.log(`${name}  ${(svg.length / 1024).toFixed(1)} KB`); };
+// Cada cartão é salvo com um pedaço do hash no nome (ex.: hero-1a2b3c4d.svg). Assim, quando muda,
+// o endereço muda e nenhum navegador ou cache do GitHub mostra a versão antiga.
+const README = join(OUT, '..', '..', 'README.md');
+for (const f of readdirSync(OUT)) if (/-[0-9a-f]{8}.svg$/.test(f)) unlinkSync(join(OUT, f));
+const saved = {};
+const save = (name, svg) => {
+  const base = name.replace(/.svg$/, '');
+  const file = `${base}-${createHash('sha1').update(svg).digest('hex').slice(0, 8)}.svg`;
+  writeFileSync(join(OUT, file), svg, 'utf8');
+  saved[base] = file;
+  console.log(`${file}  ${(svg.length / 1024).toFixed(1)} KB`);
+};
+process.on('beforeExit', () => {
+  if (!Object.keys(saved).length) return;
+  let md = readFileSync(README, 'utf8');
+  for (const [base, file] of Object.entries(saved)) {
+    md = md.replace(new RegExp(`\\./src/ascii/${base}(-[0-9a-f]{8})?\\.svg(\\?v=\\d+)?`, 'g'), `./src/ascii/${file}`);
+  }
+  writeFileSync(README, md, 'utf8');
+  Object.keys(saved).forEach((k) => delete saved[k]);
+});
 
 const EMAIL = 'jonygorodb@gmail.com';
 const GITHUB = 'github.com/ygoroliveira-fl';
