@@ -98,14 +98,14 @@ button('instagram', 'instagram', logo('instagram', 16, 13, 18));
 button('spotify', 'spotify', logo('spotify', 16, 13, 18));
 
 /* ------------------------------------------------------------ projetos */
-function project({ file, n, slug, name, desc, tags, artBody, css = '', title }) {
+function project({ file, n, slug, name, desc, tags, artBody, css = '', title, rightLabel = 'repo privado · abrir', extra = '' }) {
   const body = artBody +
     t(330, 92, name, { size: 28, fill: C.white }) +
     desc.map((l, i) => t(330, 126 + i * 26, l, { size: 17, fill: C.body })).join('') +
-    t(330, 188, tags, { size: 15, fill: C.dim });
+    t(330, 188, tags, { size: 15, fill: C.dim }) + extra;
   save(file, frame({
     h: 210, left: `[${n}] ~/${slug}`, title, css,
-    right: t(834, 29, 'repo privado · abrir', { size: 14, fill: C.head, anchor: 'end' }) + arrow(842, 28),
+    right: t(834, 29, rightLabel, { size: 14, fill: C.head, anchor: 'end' }) + arrow(842, 28),
     body,
   }));
 }
@@ -130,9 +130,12 @@ const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0
   ])));
   project({
     file: 'proj-dentalflow.svg', n: '01', slug: 'dentalflow', name: 'DentalFlow.exe',
-    title: 'DentalFlow.exe · Software desktop para Windows de gestão de consultório odontológico: agenda, prontuário, receitas e atestados. Funciona sem internet. · java · spring boot · react · tauri · sqlite',
     desc: ['Gestão de consultório odontológico no Windows:', 'agenda, prontuário, receitas e atestados, offline.'],
     tags: 'java · spring boot · react · tauri · sqlite',
+    rightLabel: 'instagram · abrir',
+    title: 'DentalFlow.exe · Instagram @dentalflow.tech · Software desktop para Windows de gestão de consultório odontológico: agenda, prontuário, receitas e atestados. Funciona sem internet. · java · spring boot · react · tauri · sqlite',
+    extra: '<rect x="644.5" y="64.5" width="190" height="34" rx="17" fill="#141414" stroke="#3a3a3a"/>' +
+      logo('instagram', 658, 72, 18) + t(684, 86, '@dentalflow.tech', { size: 14, fill: C.white }),
     artBody: art(40, 60, boxTop('DentalFlow-Setup.exe   _ x')) + f.body + art(40, 153, boxEnd),
     css: f.css,
   });
