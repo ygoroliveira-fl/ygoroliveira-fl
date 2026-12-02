@@ -1,7 +1,7 @@
 <p align="center">
-<a href="https://github.com/ygoroliveira-fl"><img src="./src/ascii/hero-03a4ba6d.svg" width="100%" alt="ygor · analista de dados · transformo dados em decisão: consulta, tratamento, modelagem e painel. Banco de dados e SQL, Power BI, Excel, Python, n8n e Power Automate." /></a>
+<a href="https://github.com/ygoroliveira-fl"><img src="./src/ascii/hero-61a4c390.svg" width="100%" alt="ygor · analista de dados · transformo dados em decisão: consulta, tratamento, modelagem e painel. Banco de dados e SQL, Power BI, Excel, Python, n8n e Power Automate." /></a>
 <a href="mailto:jonygorodb@gmail.com"><img src="./src/ascii/btn-email-c7427be3.svg" width="156" height="44" alt="Email" /></a>
-<a href="https://www.linkedin.com/in/jon-ygor-oliveira-7a0261268/"><img src="./src/ascii/btn-linkedin-74fa1685.svg" width="156" height="44" alt="LinkedIn" /></a>
+<a href="https://www.linkedin.com/in/ygoroliveiraflow/"><img src="./src/ascii/btn-linkedin-74fa1685.svg" width="156" height="44" alt="LinkedIn" /></a>
 <a href="https://www.instagram.com/ygorolivr/"><img src="./src/ascii/btn-instagram-4b956c0e.svg" width="156" height="44" alt="Instagram" /></a>
 <a href="https://github.com/ygoroliveira-fl"><img src="./src/ascii/btn-github-244416b2.svg" width="156" height="44" alt="GitHub" /></a>
 <a href="https://open.spotify.com/search/Matu%C3%AA%20BACKSTAGE"><img src="./src/ascii/btn-spotify-547eae58.svg" width="156" height="44" alt="Spotify" /></a>

@@ -81,7 +81,7 @@ const logo = (name, x, y, size, color = C.white) =>
     `<text x="48" y="262" font-size="22"><tspan fill="${C.dim}">&gt; </tspan><tspan fill="${C.white}">analista de dados</tspan></text>` +
     t(48, 312, 'transformo dados em decisão: consulta, tratamento, modelagem e painel.', { size: 16, fill: C.body }) +
     t(48, 338, 'do banco de dados ao dashboard no power bi, com automação no meio.', { size: 16, fill: C.body }) +
-    t(48, 368, `${GITHUB} · in/jon-ygor-oliveira · @ygorolivr · ${EMAIL}`, { size: 13, fill: C.dim }) +
+    t(48, 368, `${GITHUB} · in/ygoroliveiraflow · @ygorolivr · ${EMAIL}`, { size: 13, fill: C.dim }) +
     `<path d="M48 392H832" stroke="#3a3a3a" stroke-dasharray="3 5"/>` +
     t(48, 426, '$ cat sobre.txt', { size: 14, fill: C.body }) +
     t(48, 456, 'Banco de dados e SQL para extrair e modelar; Power BI e Excel para analisar', { size: 15, fill: C.white }) +
