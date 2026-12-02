@@ -209,12 +209,20 @@ const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0
   for (let i = 0; i < 5; i++) {
     eq += `<rect class="eq" x="${816 + i * 7}" y="15" width="4" height="17" fill="${C.white}" style="animation-delay:${(-r()).toFixed(2)}s;animation-duration:${(0.6 + i * 0.13).toFixed(2)}s"/>`;
   }
-  // disco de vinil girando no lugar da capa
-  const cx = 90, cy = 122;
-  let disc = `<g class="sp"><circle cx="${cx}" cy="${cy}" r="56" fill="#141414" stroke="#3a3a3a"/>`;
-  for (const rad of [48, 42, 36, 30]) disc += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#262626"/>`;
-  disc += `<path d="M${cx - 44} ${cy - 18}A48 48 0 0 1 ${cx - 14} ${cy - 46}" fill="none" stroke="#5a5a5a" stroke-width="2"/>`;
-  disc += `<circle cx="${cx}" cy="${cy}" r="18" fill="#d9d9d9"/>${t(cx, cy + 4, 'XTR', { size: 10, fill: '#111', anchor: 'middle' })}<circle cx="${cx}" cy="${cy}" r="2.5" fill="${C.bg}"/></g>`;
+  // CD girando com a capa do álbum (src/img/xtranho.jpg, embutida em base64)
+  const cx = 90, cy = 122, R = 56;
+  const cover = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'img', 'xtranho.jpg')).toString('base64');
+  let disc = `<defs><clipPath id="cd"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>` +
+    `<radialGradient id="cdh"><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></radialGradient>` +
+    `<linearGradient id="cds" x2="1" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  disc += `<g class="sp"><image href="data:image/jpeg;base64,${cover}" x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" clip-path="url(#cd)" preserveAspectRatio="xMidYMid slice"/>`;
+  for (const rad of [50, 44, 38]) disc += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#000" stroke-opacity=".12"/>`;
+  disc += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#cdh)"/></g>`;
+  // brilho fixo e furo central (não giram)
+  disc += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#cds)" clip-path="url(#cd)"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${R - .5}" fill="none" stroke="#3a3a3a"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="9" fill="#bdbdbd" fill-opacity=".3" stroke="#5a5a5a"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${C.bg}" stroke="#5a5a5a"/>`;
 
   const total = 139; // 2:19
   const body = disc +
