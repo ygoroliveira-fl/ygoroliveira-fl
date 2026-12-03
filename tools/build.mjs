@@ -1,310 +1,317 @@
-// Gera os cartões SVG do README: node tools/build.mjs
-// (o gráfico de contribuições é gerado à parte, em .github/scripts/contributions.mjs)
+// Gera as imagens do README (perfil minimalista em pixel): node tools/build.mjs
+// Cada imagem sai em duas versões, escura e clara, e o README escolhe pelo tema do GitHub.
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { C, esc, t, art, frames, rain, frame, arrow, rng } from './lib.mjs';
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ascii');
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = join(HERE, '..', 'src', 'px');
+const README = join(HERE, '..', 'README.md');
 mkdirSync(OUT, { recursive: true });
-// Cada cartão é salvo com um pedaço do hash no nome (ex.: hero-1a2b3c4d.svg). Assim, quando muda,
-// o endereço muda e nenhum navegador ou cache do GitHub mostra a versão antiga.
-const README = join(OUT, '..', '..', 'README.md');
-for (const f of readdirSync(OUT)) if (/-[0-9a-f]{8}.svg$/.test(f)) unlinkSync(join(OUT, f));
-const saved = {};
-const save = (name, svg) => {
-  const base = name.replace(/.svg$/, '');
-  const file = `${base}-${createHash('sha1').update(svg).digest('hex').slice(0, 8)}.svg`;
-  writeFileSync(join(OUT, file), svg, 'utf8');
-  saved[base] = file;
-  console.log(`${file}  ${(svg.length / 1024).toFixed(1)} KB`);
-};
-process.on('beforeExit', () => {
-  if (!Object.keys(saved).length) return;
-  let md = readFileSync(README, 'utf8');
-  for (const [base, file] of Object.entries(saved)) {
-    md = md.replace(new RegExp(`\\./src/ascii/${base}(-[0-9a-f]{8})?\\.svg(\\?v=\\d+)?`, 'g'), `./src/ascii/${file}`);
-  }
-  writeFileSync(README, md, 'utf8');
-  Object.keys(saved).forEach((k) => delete saved[k]);
-});
+for (const f of readdirSync(OUT)) if (f.endsWith('.svg')) unlinkSync(join(OUT, f));
 
+const ASSETS = JSON.parse(readFileSync(join(HERE, 'pixel-assets.json'), 'utf8'));
+const MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace";
 const EMAIL = 'jonygorodb@gmail.com';
-const GITHUB = 'github.com/ygoroliveira-fl';
-const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'icons.json'), 'utf8')).icons;
-// logo monocromática (Simple Icons, 24x24) posicionada em x,y
-const logo = (name, x, y, size, color = C.white) =>
-  `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" style="color:${color}">${ICONS[name]}</svg>`;
 
-/* ---------------------------------------------------------------- hero */
-{
-  const W = 880, H = 560;
-  const r = rain(W, H, { cols: 26, seed: 11 });
+// Paletas no padrão do GitHub (escuro e claro), com as cores de destaque do próprio GitHub.
+const THEMES = {
+  dark: {
+    fg: '#e6edf3', mid: '#9198a1', dim: '#656c76', faint: '#262c36', card: '#151b23', line: '#30363d', ink: '#0d1117',
+    green: '#3fb950', blue: '#58a6ff', yellow: '#e3b341', pink: '#f778ba', purple: '#bc8cff', orange: '#f0883e',
+  },
+  light: {
+    fg: '#1f2328', mid: '#59636e', dim: '#818b98', faint: '#d1d9e0', card: '#f6f8fa', line: '#d1d9e0', ink: '#1f2328',
+    green: '#1a7f37', blue: '#0969da', yellow: '#bf8700', pink: '#bf3989', purple: '#8250df', orange: '#bc4c00',
+  },
+};
+for (const t of Object.values(THEMES)) t.accent = t.green;
+const LOGOS = join(HERE, '..', 'src', 'logos');
+const png64 = (f) => `data:image/png;base64,${readFileSync(join(LOGOS, f)).toString('base64')}`;
 
-  // "ygor" em blocos 5x8
-  const glyphs = {
-    y: ['10001', '10001', '10001', '10001', '01111', '00001', '00001', '11110'],
-    g: ['01111', '10001', '10001', '10001', '01111', '00001', '00001', '11110'],
-    o: ['01110', '10001', '10001', '10001', '10001', '01110', '00000', '00000'],
-    r: ['10110', '11001', '10000', '10000', '10000', '10000', '00000', '00000'],
-  };
-  const P = 14, S = 16;
-  let letters = '';
-  [...'ygor'].forEach((ch, li) => {
-    const x0 = 48 + li * (5 * S + 18);
-    glyphs[ch].forEach((row, ri) => {
-      [...row].forEach((on, ci) => {
-        if (on !== '1') return;
-        const x = x0 + ci * S, y = 70 + ri * S;
-        letters += `<rect x="${x + 3}" y="${y + 3}" width="${P}" height="${P}" fill="#3a3a3a"/>` +
-          `<rect x="${x}" y="${y}" width="${P}" height="${P}" fill="#ececec"/>` +
-          `<path d="M${x + 3} ${y + P / 2}H${x + P - 3}" stroke="#bdbdbd" stroke-width="1"/>`;
-      });
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* ------------------------------------------------------------ fonte 5x8 */
+const G = {
+  a: '00000 00000 01110 00001 01111 10001 01111 00000', b: '10000 10000 11110 10001 10001 10001 11110 00000',
+  c: '00000 00000 01110 10000 10000 10001 01110 00000', d: '00001 00001 01111 10001 10001 10001 01111 00000',
+  e: '00000 00000 01110 10001 11111 10000 01110 00000', f: '00110 01000 11110 01000 01000 01000 01000 00000',
+  g: '00000 00000 01111 10001 10001 01111 00001 01110', h: '10000 10000 11110 10001 10001 10001 10001 00000',
+  i: '00100 00000 01100 00100 00100 00100 01110 00000', j: '00010 00000 00110 00010 00010 00010 10010 01100',
+  k: '10000 10000 10010 10100 11000 10100 10010 00000', l: '01100 00100 00100 00100 00100 00100 01110 00000',
+  m: '00000 00000 11010 10101 10101 10101 10101 00000', n: '00000 00000 11110 10001 10001 10001 10001 00000',
+  o: '00000 00000 01110 10001 10001 10001 01110 00000', p: '00000 00000 11110 10001 10001 11110 10000 10000',
+  q: '00000 00000 01111 10001 10001 01111 00001 00001', r: '00000 00000 10110 11001 10000 10000 10000 00000',
+  s: '00000 00000 01111 10000 01110 00001 11110 00000', t: '01000 01000 11110 01000 01000 01001 00110 00000',
+  u: '00000 00000 10001 10001 10001 10011 01101 00000', v: '00000 00000 10001 10001 10001 01010 00100 00000',
+  w: '00000 00000 10001 10101 10101 10101 01010 00000', x: '00000 00000 10001 01010 00100 01010 10001 00000',
+  y: '00000 00000 10001 10001 10001 01111 00001 01110', z: '00000 00000 11111 00010 00100 01000 11111 00000',
+  0: '01110 10001 10011 10101 11001 10001 01110 00000', 1: '00100 01100 00100 00100 00100 00100 01110 00000',
+  2: '01110 10001 00001 00010 00100 01000 11111 00000', 3: '11110 00001 00001 01110 00001 00001 11110 00000',
+  4: '00010 00110 01010 10010 11111 00010 00010 00000', 5: '11111 10000 11110 00001 00001 10001 01110 00000',
+  6: '00110 01000 10000 11110 10001 10001 01110 00000', 7: '11111 00001 00010 00100 01000 01000 01000 00000',
+  8: '01110 10001 10001 01110 10001 10001 01110 00000', 9: '01110 10001 10001 01111 00001 00010 01100 00000',
+  '.': '00000 00000 00000 00000 00000 01100 01100 00000', '·': '00000 00000 00000 00100 00000 00000 00000 00000',
+  '-': '00000 00000 00000 01110 00000 00000 00000 00000', ':': '00000 00000 01100 00000 00000 01100 00000 00000',
+  '/': '00001 00010 00010 00100 01000 01000 10000 00000', '?': '01110 10001 00001 00110 00100 00000 00100 00000',
+  '~': '00000 00000 00000 01000 10101 00010 00000 00000', '>': '01000 00100 00010 00001 00010 00100 01000 00000',
+  '@': '01110 10001 10111 10101 10111 10000 01110 00000', '↗': '00000 01111 00011 00101 01001 10000 00000 00000',
+  ' ': '000 000 000 000 000 000 000 000',
+};
+// fonte proporcional: corta as colunas vazias de cada letra (o espaço fica com 3 colunas)
+const glyph = (ch) => {
+  const rows = (G[ch] ?? G[ch.toLowerCase()] ?? G['?']).split(' ');
+  if (ch === ' ') return rows;
+  let a = 9, b = -1;
+  rows.forEach((r) => [...r].forEach((v, i) => { if (v === '1') { a = Math.min(a, i); b = Math.max(b, i); } }));
+  return rows.map((r) => r.slice(a, b + 1));
+};
+const pxWidth = (s, p) => [...s].reduce((w, ch) => w + (glyph(ch)[0].length + 1) * p, -p);
+
+// Texto em pixels: cada sequência horizontal de pixels vira um único <rect>.
+function pxText(s, x, y, p, fill, extra = '') {
+  let d = '', cx = x;
+  for (const ch of s) {
+    const rows = glyph(ch);
+    rows.forEach((row, ry) => {
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] !== '1') continue;
+        let e = c; while (row[e + 1] === '1') e++;
+        d += `M${+(cx + c * p).toFixed(2)} ${+(y + ry * p).toFixed(2)}h${+((e - c + 1) * p).toFixed(2)}v${p}h-${+((e - c + 1) * p).toFixed(2)}z`;
+        c = e;
+      }
     });
-  });
-  letters = `<g class="ln">${letters}</g>`;
-
-  // gráfico de barras em ASCII que respira
-  const bars = [3, 5, 4, 7, 6, 9, 8];
-  const bx = 560, base = 214, cw = 34;
-  let chart = t(bx - 8, 82, 'vendas / mês', { size: 12, fill: C.dim });
-  chart += `<path d="M${bx - 6} 92V${base + 4}H${bx + bars.length * cw + 10}" fill="none" stroke="#5a5a5a" stroke-dasharray="2 3"/>`;
-  bars.forEach((v, i) => {
-    let col = '';
-    for (let k = 0; k < v; k++) col += t(bx + 8 + i * cw, base - k * 13, '▓▓', { size: 13, fill: k === v - 1 ? C.white : '#9a9a9a' });
-    chart += `<g class="eq" style="animation-delay:${(-i * 0.37).toFixed(2)}s;animation-duration:${(2.4 + (i % 3) * 0.5).toFixed(1)}s">${col}</g>`;
-  });
-  chart += t(bx - 8, base + 30, 'Σ 12,4k   ▲ 18% vs mês anterior', { size: 12, fill: C.dim });
-
-  const body = r.body + letters + chart +
-    `<text x="48" y="262" font-size="22"><tspan fill="${C.dim}">&gt; </tspan><tspan fill="${C.white}">analista de dados</tspan></text>` +
-    t(48, 312, 'transformo dados em decisão: consulta, tratamento, modelagem e painel.', { size: 16, fill: C.body }) +
-    t(48, 338, 'do banco de dados ao dashboard no power bi, com automação no meio.', { size: 16, fill: C.body }) +
-    t(48, 368, `${GITHUB} · in/ygoroliveiraflow · @ygorolivr · ${EMAIL}`, { size: 13, fill: C.dim }) +
-    `<path d="M48 392H832" stroke="#3a3a3a" stroke-dasharray="3 5"/>` +
-    t(48, 426, '$ cat sobre.txt', { size: 14, fill: C.body }) +
-    t(48, 456, 'Banco de dados e SQL para extrair e modelar; Power BI e Excel para analisar', { size: 15, fill: C.white }) +
-    t(48, 480, 'e apresentar; Python para tratar e automatizar; n8n e Power Automate para fluxos.', { size: 15, fill: C.white }) +
-    t(48, 504, 'Do dado bruto ao painel que alguém usa todo dia.', { size: 15, fill: C.white }) +
-    t(48, 534, '$', { size: 14, fill: C.body }) + `<rect class="bk" x="64" y="521" width="9" height="16" fill="${C.white}"/>`;
-
-  save('hero.svg', frame({
-    h: H, left: '~/ygor',
-    title: `ygor · analista de dados · transformo dados em decisão: consulta, tratamento, modelagem e painel. Banco de dados e SQL, Power BI, Excel, Python, n8n e Power Automate. ${EMAIL}`,
-    right: `<circle class="bk" cx="656" cy="24" r="3.5" fill="${C.white}"/>` + t(856, 29, 'dados · bi · automação', { size: 14, fill: C.head, anchor: 'end' }),
-    css: r.css +
-      '.bk{animation:bk 1.1s steps(1,end) infinite}@keyframes bk{0%{opacity:1}50%,100%{opacity:0}}' +
-      '.ln{animation:ln .8s ease both}@keyframes ln{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}' +
-      '.eq{transform-box:fill-box;transform-origin:50% 100%;animation:eq ease-in-out infinite alternate}@keyframes eq{from{transform:scaleY(.55)}to{transform:scaleY(1)}}',
-    body,
-  }));
+    cx += (rows[0].length + 1) * p;
+  }
+  return `<path d="${d}" fill="${fill}"${extra}/>`;
 }
+// Grade de pixels genérica (strings de '0'/'1' ou tons '0'..'3').
+function pxGrid(rows, x, y, p, colorOf) {
+  let out = '';
+  rows.forEach((row, ry) => {
+    for (let c = 0; c < row.length; c++) {
+      const col = colorOf(row[c]); if (!col) continue;
+      let e = c; while (row[e + 1] === row[c]) e++;
+      out += `<rect x="${+(x + c * p).toFixed(2)}" y="${+(y + ry * p).toFixed(2)}" width="${+((e - c + 1) * p).toFixed(2)}" height="${p}" fill="${col}"/>`;
+      c = e;
+    }
+  });
+  return out;
+}
+const mono = (x, y, s, size, fill, anchor) =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}"${anchor ? ` text-anchor="${anchor}"` : ''}>${esc(s)}</text>`;
+// linha pontilhada em pixels (separador)
+const dots = (x1, x2, y, th) => `<path d="M${x1} ${y}H${x2}" stroke="${th.faint}" stroke-width="2" stroke-dasharray="2 4"/>`;
 
-/* -------------------------------------------------------------- botões */
-const button = (name, label, icon) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="156" height="44" viewBox="0 0 156 44" role="img" aria-labelledby="t" xml:space="preserve">
-<title id="t">${esc(label)}</title>
-<style>text{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}</style>
-<rect x=".5" y=".5" width="155" height="43" rx="8" fill="${C.bg}" stroke="${C.edge}"/>${icon}${t(46, 27.5, label, { size: 15, fill: C.white })}${arrow(130, 25, C.dim)}
+const svg = (w, h, title, body, css = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="t" shape-rendering="crispEdges">
+<title id="t">${esc(title)}</title>
+<style>text{font-family:${MONO}}.bk{animation:bk 1.1s steps(1,end) infinite}@keyframes bk{50%{opacity:0}}${css}</style>
+${body}
 </svg>
 `;
-  save(`btn-${name}.svg`, svg);
+
+/* --------------------------------------------------------------- saída */
+const files = {};
+function save(name, make) {
+  for (const mode of ['dark', 'light']) {
+    const content = make(THEMES[mode]);
+    const file = `${name}-${mode}-${createHash('sha1').update(content).digest('hex').slice(0, 8)}.svg`;
+    writeFileSync(join(OUT, file), content, 'utf8');
+    files[`${name}-${mode}`] = file;
+    console.log(file.padEnd(34), (content.length / 1024).toFixed(1), 'KB');
+  }
+}
+const W = 880;
+
+/* ---------------------------------------------------------------- topo */
+save('hero', (th) => {
+  const P = 11, NX = 0;
+  const name = `<g class="in">${pxText('ygor', NX + 5, 13, P, th.purple)}${pxText('ygor', NX, 8, P, th.fg)}</g>`;
+  const cur = `<rect class="bk" x="${NX + pxWidth('ygor', P) + P * 2}" y="${8 + 5 * P}" width="${P * 3}" height="${P * 2}" fill="${th.green}"/>`;
+  const sub = pxText('>', NX + 2, 122, 3, th.green) + pxText('analista de dados', NX + 22, 122, 3, th.mid);
+  // gráfico de barras em pixels, à direita, nas cores do tema
+  const bars = [2, 4, 3, 6, 5, 8, 7, 10];
+  const cols = [th.blue, th.blue, th.purple, th.purple, th.pink, th.orange, th.yellow, th.green];
+  let chart = '';
+  bars.forEach((v, i) => {
+    for (let k = 0; k < v; k++) {
+      chart += `<rect class="bar" x="${700 + i * 22}" y="${130 - k * 12}" width="16" height="10" fill="${cols[i]}"${k === v - 1 ? '' : ' fill-opacity=".45"'} style="animation-delay:${(i * 0.08 + k * 0.03).toFixed(2)}s"/>`;
+    }
+  });
+  chart += `<rect x="696" y="144" width="180" height="2" fill="${th.line}"/>`;
+  const tag = (s, c) => `<tspan fill="${c}">${esc(s)}</tspan>`;
+  const sep = `<tspan fill="${th.dim}">  ·  </tspan>`;
+  const body = name + cur + sub + chart +
+    mono(0, 206, 'Transformo dados em decisão: consulta, tratamento, modelagem e painel.', 17, th.fg) +
+    mono(0, 234, 'Do banco de dados ao dashboard que alguém usa todo dia.', 17, th.mid) +
+    `<text x="0" y="272" font-size="14" fill="${th.dim}">salvador, ba${sep}${tag('sql', th.blue)}${sep}${tag('power bi', th.yellow)}${sep}${tag('excel', th.green)}${sep}${tag('python', th.purple)}</text>`;
+  return svg(W, 284, 'ygor · analista de dados. Transformo dados em decisão: consulta, tratamento, modelagem e painel. Salvador, BA. SQL, Power BI, Excel, Python.',
+    body, '.in{animation:in .6s steps(6,end) both}@keyframes in{from{opacity:0}}.bar{animation:in .4s steps(2,end) both}');
+});
+
+/* --------------------------------------------------------------- links */
+// Botões pequenos em pixel: ícone + rótulo + seta, com "sombra" de botão embaixo.
+const LICONS = {
+  email: ['#######', '##...##', '#.#.#.#', '#..#..#', '#.....#', '#######'],
+  linkedin: ['#######', '#.#####', '#######', '#.#..##', '#.#.#.#', '#.#.#.#', '#######'],
+  instagram: ['.#####.', '#....##', '#.###.#', '#.#.#.#', '#.###.#', '#.....#', '.#####.'],
 };
-button('email', 'email',
-  `<g fill="none" stroke="${C.white}" stroke-width="1.5"><rect x="16" y="14" width="19" height="15" rx="2"/><path d="M17 15.5l8.5 7 8.5-7"/></g>`);
-button('github', 'github', logo('github', 16, 13, 18));
-button('linkedin', 'linkedin', logo('linkedin', 16, 13, 18));
-button('instagram', 'instagram', logo('instagram', 16, 13, 18));
-button('spotify', 'spotify', logo('spotify', 16, 13, 18));
+for (const [key, label, c] of [['email', 'email', 'yellow'], ['linkedin', 'linkedin', 'blue'], ['instagram', 'instagram', 'pink']]) {
+  save(`link-${key}`, (th) => {
+    const p = 2, w = pxWidth(label, p), ic = LICONS[key];
+    const lx = 32, ax = lx + w + 8, bw = ax + 10 + 12;
+    return svg(bw + 4, 36, label,
+      `<rect x="4" y="5" width="${bw - 2}" height="29" fill="${th[c]}" fill-opacity=".45"/>` +
+      `<rect x="1" y="1" width="${bw - 2}" height="29" fill="${th.card}" stroke="${th[c]}" stroke-width="2"/>` +
+      pxGrid(ic, 11, 16 - ic.length, 2, (v) => (v === '#' ? th[c] : null)) +
+      pxText(label, lx, 8, p, th.fg) + pxText('↗', ax, 8, p, th[c]));
+  });
+}
+
+
+/* ------------------------------------------------------------- seções */
+const section = (key, label, c) => save(`sec-${key}`, (th) => {
+  const p = 3, w = pxWidth(label, p);
+  return svg(W, 44, label,
+    `<rect x="0" y="15" width="12" height="12" fill="${th[c]}"/><rect x="3" y="18" width="6" height="6" fill="${th.ink}" fill-opacity=".35"/>` +
+    pxText(label, 22, 12, p, th.fg) + dots(w + 40, W, 24, th));
+});
+section('projetos', 'projetos', 'purple');
+section('stack', 'stack', 'blue');
+section('ouvindo', 'ouvindo agora', 'orange');
 
 /* ------------------------------------------------------------ projetos */
-function project({ file, n, slug, name, desc, tags, artBody, css = '', title, rightLabel = 'repo privado · abrir', extra = '' }) {
-  const body = artBody +
-    t(330, 92, name, { size: 28, fill: C.white }) +
-    desc.map((l, i) => t(330, 126 + i * 26, l, { size: 17, fill: C.body })).join('') +
-    t(330, 188, tags, { size: 15, fill: C.dim }) + extra;
-  save(file, frame({
-    h: 210, left: `[${n}] ~/${slug}`, title, css,
-    right: t(834, 29, rightLabel, { size: 14, fill: C.head, anchor: 'end' }) + arrow(842, 28),
-    body,
-  }));
-}
-
-// caixas ASCII de 28 colunas
-const BW = 26;
-const boxTop = (label) => ['.' + '-'.repeat(BW) + '.', '|' + (' ' + label).padEnd(BW) + '|', '|' + '-'.repeat(BW) + '|'];
-const boxEnd = ["'" + '-'.repeat(BW) + "'"];
-const box = (s) => '|' + s.padEnd(BW).slice(0, BW) + '|';
-const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-
-// DentalFlow.exe: janela do instalador com barra de progresso
-{
-  const steps = [
-    ['copiando arquivos', 2], ['copiando arquivos', 5], ['criando banco', 8], ['criando banco', 11],
-    ['configurando', 14], ['configurando', 17], ['pronto!', 20], ['pronto!', 20],
-  ];
-  const f = frames('df', 4.8, steps.map(([label, k]) => art(40, 106.5, [
-    box('  ' + label),
-    box('  [' + '#'.repeat(k) + '.'.repeat(20 - k) + ']'),
-    box(((Math.round(k * 5)) + '%').padStart(24)),
-  ])));
-  project({
-    file: 'proj-dentalflow.svg', n: '01', slug: 'dentalflow', name: 'DentalFlow.exe',
-    desc: ['Gestão de consultório odontológico no Windows:', 'agenda, prontuário, receitas e atestados, offline.'],
-    tags: 'java · spring boot · react · tauri · sqlite',
-    rightLabel: 'instagram · abrir',
-    title: 'DentalFlow.exe · Instagram @dentalflow.tech · Software desktop para Windows de gestão de consultório odontológico: agenda, prontuário, receitas e atestados. Funciona sem internet. · java · spring boot · react · tauri · sqlite',
-    extra: '<rect x="644.5" y="64.5" width="190" height="34" rx="17" fill="#141414" stroke="#3a3a3a"/>' +
-      logo('instagram', 658, 72, 18) + t(684, 86, '@dentalflow.tech', { size: 14, fill: C.white }),
-    artBody: art(40, 60, boxTop('DentalFlow-Setup.exe   _ x')) + f.body + art(40, 153, boxEnd),
-    css: f.css,
-  });
-}
-
-// Power BI da Kakaw Sweetlab: painel com KPIs e sparkline
-{
-  const spark = '._-=-=+=*+#*=+*#';
-  const kpis = [['R$ 48,2k', '37%', '+12%'], ['R$ 51,9k', '38%', '+8%'], ['R$ 55,4k', '39%', '+7%'], ['R$ 53,1k', '36%', '-4%']];
-  const f = frames('pb', 6, Array.from({ length: 8 }, (_, i) => {
-    const [rec, mg, vs] = kpis[i % kpis.length];
-    return art(40, 106.5, [
-      box(' receita  ' + rec.padEnd(10) + vs),
-      box(' margem   ' + mg),
-      box(' ' + (spark + spark).slice(i, i + 20)),
-    ]);
-  }));
-  project({
-    file: 'proj-kakaw.svg', n: '02', slug: 'kakaw-sweetlab', name: 'Power BI · Kakaw',
-    title: 'Power BI · Kakaw Sweetlab · Painéis de vendas, custos, margem e estoque de uma confeitaria de brownies artesanais. · power bi · sql · postgresql · excel',
-    desc: ['Painéis de vendas, custos, margem e estoque', 'de uma confeitaria de brownies artesanais.'],
-    tags: 'power bi · sql · postgresql · excel',
-    artBody: art(40, 60, boxTop('kakaw · painel de vendas')) + f.body + art(40, 153, boxEnd),
-    css: f.css,
-  });
-}
-
-// FLOWBOT: conversa no Discord com o bot tocando música
-{
-  const f = frames('fb', 5.6, Array.from({ length: 8 }, (_, i) => art(40, 106.5, [
-    box(' flowbot: > tocando agora'),
-    box('   [' + '='.repeat(i + 1) + '>' + ' '.repeat(8 - i) + '] ' + mmss(6 + i * 17)),
-    box('   |<   ||   >|    vol 80%'),
-  ])));
-  project({
-    file: 'proj-flowbot.svg', n: '03', slug: 'flowbot', name: 'FLOWBOT',
-    title: 'FLOWBOT · Bot de música para Discord: fila, playlists, painel com botões e sistema de DJ por servidor. · typescript · discord.js · postgresql · docker',
-    desc: ['Bot de música para Discord: fila, playlists,', 'painel com botões e DJ por servidor.'],
-    tags: 'typescript · discord.js · postgresql · docker',
-    artBody: art(40, 60, [...boxTop('# música'), box(' você: /play backstage')].filter((_, i) => i !== 2)) + f.body + art(40, 153, boxEnd),
-    css: f.css,
+const PCOL = {
+  dentalflow: { dark: '#39c5bb', light: '#0c6e76' },
+  kakaw: { dark: '#f4a3c0', light: '#b03a69' },
+  flowbot: { dark: '#ffb23e', light: '#9a5b00' },
+};
+const PROJECTS = [
+  ['dentalflow', '01', 'dentalflow.exe', 'Gestão de consultório odontológico no Windows, offline.', 'java · spring boot · react · tauri · sqlite', '@dentalflow.tech', 'px-dentalflow.png'],
+  ['kakaw', '02', 'kakaw sweetlab', 'Painéis de vendas, custos, margem e estoque de uma confeitaria.', 'power bi · sql · postgresql · excel', 'repo', 'px-kakaw.png'],
+  ['flowbot', '03', 'flowbot', 'Bot de música para Discord: fila, playlists e painel com botões.', 'typescript · discord.js · postgresql', 'repo', 'px-flowbot.png'],
+];
+for (const [key, n, name, desc, tags, where, logo] of PROJECTS) {
+  const img = png64(logo);
+  save(`proj-${key}`, (th) => {
+    const c = PCOL[key][th === THEMES.dark ? 'dark' : 'light'];
+    return svg(W, 124, `${name} — ${desc} ${tags}`,
+      `<rect x="1" y="1" width="${W - 2}" height="112" fill="${th.card}" stroke="${th.line}" stroke-width="2"/>` +
+      `<rect x="1" y="1" width="6" height="112" fill="${c}"/>` +
+      `<rect x="25" y="19" width="76" height="76" fill="${th.ink}" fill-opacity=".06" stroke="${th.line}" stroke-width="2"/>` +
+      `<image href="${img}" x="27" y="21" width="72" height="72" image-rendering="pixelated" style="image-rendering:pixelated"/>` +
+      pxText(n, 124, 26, 3, c) +
+      pxText(name, 166, 22, 4, th.fg) +
+      mono(124, 80, desc, 16, th.mid) +
+      mono(124, 100, tags, 13, c) +
+      mono(W - 40, 38, where, 13, th.dim, 'end') + pxText('↗', W - 30, 26, 3, c));
   });
 }
 
 /* --------------------------------------------------------------- stack */
-{
-  const items = [
-    ['postgresql', 'PostgreSQL'], ['mysql', 'MySQL'], ['microsoftsqlserver', 'SQL Server'], ['powerbi', 'Power BI'],
-    ['microsoftexcel', 'Excel'], ['powerautomate', 'Power Automate'], ['python', 'Python'], ['n8n', 'n8n'],
-  ];
-  const W = 880, H = 186, step = (W - 80) / items.length;
-  let body = `<defs><linearGradient id="gl"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".045"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  items.forEach(([icon, label], i) => {
-    const cx = 40 + step * i + step / 2;
-    body += `<g class="ic" style="animation-delay:${(i * 0.22).toFixed(2)}s">${logo(icon, (cx - 20).toFixed(1), 76, 40)}</g>` +
-      t(cx.toFixed(1), 150, label, { size: 13, fill: C.head, anchor: 'middle' });
+const ICONS = {
+  sql: ['..########..', '.#........#.', '.##########.', '.#........#.', '.#........#.', '.##########.', '.#........#.', '.#........#.', '..########..'],
+  'power bi': ['.........##.', '.........##.', '.....##..##.', '.....##..##.', '.##..##..##.', '.##..##..##.', '.##..##..##.', '............', '############'],
+  excel: ['############', '#..#...#...#', '############', '#..#...#...#', '############', '#..#...#...#', '############'],
+  python: ['...#####....', '...#.####...', '...######...', '........#...', '.########.##', '#########.##', '##.#########', '##.########.', '...#........', '...######...', '...####.#...', '....#####...'],
+  n8n: ['.........###', '.........###', '........####', '........#...', '###.###.#...', '#########...', '###.###.#...', '........#...', '........####', '.........###', '.........###'],
+  'power automate': ['##....##....', '.##....##...', '..##....##..', '...##....##.', '..##....##..', '.##....##...', '##....##....'],
+};
+// cor de cada pixel, pelas cores das marcas (letra -> cor)
+const ICOL = {
+  sql: { key: (r) => (r === 0 || r === 2 || r === 5 || r === 8 ? 'a' : 'b'), dark: { a: '#6ea8ff', b: '#4b7bd8' }, light: { a: '#0969da', b: '#0550ae' } },
+  'power bi': { key: (r, c) => (r === 8 ? 'd' : c < 4 ? 'a' : c < 8 ? 'b' : 'c'), dark: { a: '#f9e27a', b: '#f2c811', c: '#e8a317', d: '#656c76' }, light: { a: '#e0b400', b: '#c99700', c: '#a86f00', d: '#818b98' } },
+  excel: { key: (r) => (r === 0 ? 'a' : 'b'), dark: { a: '#21a366', b: '#33c481' }, light: { a: '#107c41', b: '#1a7f37' } },
+  python: { key: (r, c) => (r < 5 || (r < 7 && c < 2) ? 'a' : 'b'), dark: { a: '#4b8bbe', b: '#ffd43b' }, light: { a: '#3776ab', b: '#d4a500' } },
+  n8n: { key: () => 'a', dark: { a: '#ff6d8d' }, light: { a: '#ea4b71' } },
+  'power automate': { key: (r, c, run) => (run === 0 ? 'a' : 'b'), dark: { a: '#4c8dff', b: '#9cc2ff' }, light: { a: '#0066ff', b: '#5c9dff' } },
+};
+save('stack', (th) => {
+  const mode = th === THEMES.dark ? 'dark' : 'light';
+  const names = Object.keys(ICONS), step = W / names.length, p = 4;
+  let body = '';
+  names.forEach((nm, i) => {
+    const ic = ICOL[nm];
+    const rows = ICONS[nm].map((row, r) => {
+      let run = -1, prev = '.';
+      return [...row].map((ch, c) => { if (ch === '#' && prev !== '#') run++; prev = ch; return ch === '#' ? ic.key(r, c, run) : '.'; }).join('');
+    });
+    const cx = step * i + step / 2, x = cx - 24, y = 14 + (12 - rows.length) * p / 2;
+    body += `<rect x="${(cx - 38).toFixed(1)}" y="1" width="76" height="76" fill="${th.card}" stroke="${th.line}" stroke-width="2"/>` +
+      `<g class="ic" style="animation-delay:${(i * 0.4).toFixed(1)}s">${pxGrid(rows, x, y, p, (v) => ic[mode][v] ?? null)}</g>` +
+      mono(cx.toFixed(1), 100, nm, 13, th.mid, 'middle');
   });
-  body += `<g clip-path="url(#fc)"><rect class="gl" x="-160" y="47" width="120" height="${H - 48}" fill="url(#gl)"/></g>`;
-  save('stack.svg', frame({
-    w: W, h: H, left: '[04] $ ls ~/stack',
-    title: 'Stack: ' + items.map(([, l]) => l).join(', '),
-    right: t(856, 29, `${items.length} itens`, { size: 14, fill: C.head, anchor: 'end' }),
-    css: '.ic{animation:ic 3.4s ease-in-out infinite}@keyframes ic{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}' +
-      '.gl{animation:gl 6s ease-in-out infinite}@keyframes gl{0%{transform:translateX(0) skewX(-12deg)}60%,100%{transform:translateX(1140px) skewX(-12deg)}}',
-    body,
-  }));
-}
+  return svg(W, 108, 'Stack: SQL, Power BI, Excel, Python, n8n, Power Automate', body,
+    '.ic{animation:ic 4s steps(1,end) infinite}@keyframes ic{0%,90%{transform:none}92%{transform:translateY(-4px)}}');
+});
 
 /* ------------------------------------------------------- ouvindo agora */
-{
-  const W = 880, H = 200;
-  const r = rng(5);
+save('ouvindo', (th) => {
+  const p = 3, X = 124;
+  const cover = `<rect x="1" y="1" width="102" height="102" fill="${th.line}"/>` +
+    pxGrid(ASSETS.cover2, 4, 4, p, (v) => (v === '1' ? '#1b1f24' : '#f0883e'));
+  const prog = `<rect x="${X}" y="82" width="540" height="6" fill="${th.faint}"/>` +
+    `<rect x="${X}" y="82" width="320" height="6" fill="${th.green}"/>` +
+    `<rect x="${X + 316}" y="79" width="12" height="12" fill="${th.fg}"/>` +
+    mono(X + 556, 90, '1:48 / 3:02', 12, th.dim);
+  const eqc = [th.green, th.yellow, th.pink, th.blue];
   let eq = '';
-  for (let i = 0; i < 5; i++) {
-    eq += `<rect class="eq" x="${816 + i * 7}" y="15" width="4" height="17" fill="${C.white}" style="animation-delay:${(-r()).toFixed(2)}s;animation-duration:${(0.6 + i * 0.13).toFixed(2)}s"/>`;
-  }
-  // CD girando com a capa do álbum (src/img/xtranho.jpg, embutida em base64)
-  const cx = 90, cy = 122, R = 56;
-  const cover = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'img', 'xtranho.jpg')).toString('base64');
-  let disc = `<defs><clipPath id="cd"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>` +
-    `<radialGradient id="cdh"><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></radialGradient>` +
-    `<linearGradient id="cds" x2="1" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  disc += `<g class="sp"><image href="data:image/jpeg;base64,${cover}" x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" clip-path="url(#cd)" preserveAspectRatio="xMidYMid slice"/>`;
-  for (const rad of [50, 44, 38]) disc += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="#000" stroke-opacity=".12"/>`;
-  disc += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#cdh)"/></g>`;
-  // brilho fixo e furo central (não giram)
-  disc += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#cds)" clip-path="url(#cd)"/>` +
-    `<circle cx="${cx}" cy="${cy}" r="${R - .5}" fill="none" stroke="#3a3a3a"/>` +
-    `<circle cx="${cx}" cy="${cy}" r="9" fill="#bdbdbd" fill-opacity=".3" stroke="#5a5a5a"/>` +
-    `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${C.bg}" stroke="#5a5a5a"/>`;
+  for (let i = 0; i < 4; i++) eq += `<rect class="eq" x="${W - 60 + i * 12}" y="40" width="8" height="48" fill="${eqc[i]}" style="animation-delay:-${(i * 0.23).toFixed(2)}s"/>`;
+  return svg(W, 106, 'Ouvindo agora: BACKSTAGE — Matuê, álbum XTRANHO (2025). Ouvir no Spotify',
+    cover + pxText('backstage', X, 10, 4, th.fg) +
+    `<text x="${X}" y="62" font-size="14" fill="${th.mid}">Matuê · XTRANHO (2025)<tspan fill="${th.dim}">  ·  </tspan><tspan fill="${th.green}">ouvir no spotify ↗</tspan></text>` +
+    prog + eq,
+    `.eq{transform-box:fill-box;transform-origin:50% 100%;animation:eq 1.2s steps(4,end) infinite alternate}@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}`);
+});
 
-  const total = 139; // 2:19
-  const body = disc +
-    t(180, 102, 'BACKSTAGE', { size: 28, fill: C.white }) +
-    t(180, 130, 'Matuê · XTRANHO (2025)', { size: 15, fill: C.head }) +
-    t(180, 168, '[', { size: 14, fill: C.head }) +
-    `<rect class="pg" x="194" y="158" width="300" height="12" fill="${C.white}" fill-opacity=".85"/>` +
-    `<path d="M194 164H494" stroke="#3a3a3a" stroke-dasharray="2 4"/>` +
-    t(498, 168, ']', { size: 14, fill: C.head }) +
-    t(520, 168, '2:19', { size: 13, fill: C.dim }) +
-    t(834, 172, 'ouvir no spotify', { size: 14, fill: C.white, anchor: 'end' }) + arrow(842, 171, C.white);
+/* ------------------------------------------------------------- contato */
+// Símbolo de banco de dados (cilindro) em pixel: tampa clara, corpo e faixas escuras.
+const DB = ['...aaaaaa...', '.aaaaaaaaaa.', 'aaaaaaaaaaaa', 'bbaaaaaaaabb', 'bbbbbbbbbbbb', 'cbbbbbbbbbbc', 'ccbbbbbbbbcc', 'bccccccccccb', 'bbbbbbbbbbbb', 'cbbbbbbbbbbc', 'ccbbbbbbbbcc', '.cccccccccc.', '...cccccc...'];
+const DBC = { dark: { a: '#a5d0ff', b: '#58a6ff', c: '#1f6feb' }, light: { a: '#54aeff', b: '#0969da', c: '#0550ae' } };
+save('contato', (th) => {
+  const label = 'bora conversar?', p = 4, X = 96, w = pxWidth(label, p);
+  const pal = DBC[th === THEMES.dark ? 'dark' : 'light'];
+  const db = `<rect x="0" y="14" width="76" height="80" fill="${th.blue}" fill-opacity=".12"/>` +
+    pxGrid(DB, 8, 22, 5, (v) => pal[v] ?? null);
+  return svg(W, 100, `bora conversar? ${EMAIL}`,
+    dots(0, W, 2, th) + db + pxText(label, X, 24, p, th.fg) +
+    `<rect class="bk" x="${X + w + 10}" y="${24 + 5 * p}" width="${p * 3}" height="${p * 2}" fill="${th.green}"/>` +
+    `<text x="${X}" y="84" font-size="15" fill="${th.mid}"><tspan fill="${th.blue}">${esc(EMAIL)}</tspan>  ·  vaga, projeto ou dados pra analisar</text>`);
+});
 
-  save('ouvindo.svg', frame({
-    w: W, h: H, left: '[06] ~/ouvindo-agora',
-    title: 'Ouvindo agora: BACKSTAGE — Matuê, álbum XTRANHO (2025). Ouvir no Spotify',
-    right: eq,
-    css: '.eq{transform-box:fill-box;transform-origin:50% 100%;animation:eq ease-in-out infinite alternate}@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}' +
-      `.sp{transform-origin:${cx}px ${cy}px;animation:sp 3.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}` +
-      `.pg{transform-box:fill-box;transform-origin:0 50%;animation:pg ${total}s linear infinite}@keyframes pg{from{transform:scaleX(0)}to{transform:scaleX(1)}}`,
-    body,
-  }));
-}
+/* -------------------------------------------------------------- README */
+const pic = (name, alt, width, href) => {
+  const img = `<picture><source media="(prefers-color-scheme: light)" srcset="./src/px/${files[`${name}-light`]}"><img src="./src/px/${files[`${name}-dark`]}" alt="${esc(alt)}"${width === 'auto' ? '' : ` width="${width}"`}></picture>`;
+  return href ? `<a href="${href}">${img}</a>` : img;
+};
+const md = `${pic('hero', 'ygor · analista de dados. Transformo dados em decisão: consulta, tratamento, modelagem e painel.', '100%')}
 
-/* -------------------------------------------------------------- contato */
-{
-  const W = 880, H = 260;
-  const r = rain(W, H, { cols: 22, seed: 29, opacity: 0.18 });
-  // cilindro de banco de dados em ASCII, com pontos que acendem
-  const db = [
-    "   .-~~~~~~~~~~~~-.   ",
-    "  (  · · · · · · ·  )  ",
-    "  |`-.__________.-'|  ",
-    "  |  · · · · · · · |  ",
-    "  |`-.__________.-'|  ",
-    "  |  · · · · · · · |  ",
-    "   `-.__________.-'   ",
-  ];
-  let dots = '';
-  const rr = rng(17);
-  [1, 3, 5].forEach((row) => {
-    for (let k = 0; k < 7; k++) {
-      const x = 40 + (5 + k * 2 + (row === 1 ? 0 : 0)) * 7.8;
-      dots += `<circle class="dq" cx="${(x + 3.5).toFixed(1)}" cy="${(88 + row * 22 - 4).toFixed(1)}" r="2.2" fill="${C.white}" style="animation-delay:${(rr() * 1.8).toFixed(2)}s"/>`;
-    }
-  });
-  const body = r.body +
-    art(40, 88, db.map((l) => l.replace(/·/g, ' ')), { size: 13, gap: 22 }) + dots +
-    t(330, 110, 'bora conversar?', { size: 30, fill: C.white }) +
-    t(330, 142, 'vaga, projeto, dados pra analisar ou só trocar ideia.', { size: 15, fill: C.body }) +
-    `<text x="330" y="186" font-size="17"><tspan fill="${C.dim}">&gt; </tspan><tspan fill="${C.white}">${EMAIL}</tspan></text>` +
-    `<text x="330" y="214" font-size="17"><tspan fill="${C.dim}">&gt; </tspan><tspan fill="${C.white}">${GITHUB}</tspan></text>` +
-    `<rect class="bk" x="${330 + (2 + GITHUB.length) * 10.2 + 8}" y="200" width="10" height="18" fill="${C.white}"/>`;
-  save('contato.svg', frame({
-    w: W, h: H, left: '[07] ~/contato',
-    title: `bora conversar? vaga, projeto, dados pra analisar ou só trocar ideia — ${EMAIL} · ${GITHUB}`,
-    right: t(856, 29, '-- EOF --', { size: 14, fill: C.head, anchor: 'end' }),
-    css: r.css + '.dq{animation:dq 1.8s ease-in-out infinite;opacity:.12}@keyframes dq{0%,100%{opacity:.12}50%{opacity:.9}}' +
-      '.bk{animation:bk 1.1s steps(1,end) infinite}@keyframes bk{0%{opacity:1}50%,100%{opacity:0}}',
-    body,
-  }));
-}
+${pic('link-email', 'email', 'auto', `mailto:${EMAIL}`)}&nbsp;${pic('link-linkedin', 'linkedin', 'auto', 'https://www.linkedin.com/in/ygoroliveiraflow/')}&nbsp;${pic('link-instagram', 'instagram', 'auto', 'https://www.instagram.com/ygorolivr/')}
+
+<br>
+
+${pic('sec-projetos', 'projetos', '100%')}
+
+${pic('proj-dentalflow', 'DentalFlow.exe — gestão de consultório odontológico no Windows, offline', '100%', 'https://www.instagram.com/dentalflow.tech/')}
+${pic('proj-kakaw', 'Kakaw Sweetlab — painéis de Power BI de uma confeitaria', '100%', 'https://github.com/ygoroliveira-fl/kakaw-sweetlab')}
+${pic('proj-flowbot', 'FLOWBOT — bot de música para Discord', '100%', 'https://github.com/ygoroliveira-fl/FLOWBOT-')}
+
+<br>
+
+${pic('sec-stack', 'stack', '100%')}
+
+${pic('stack', 'SQL, Power BI, Excel, Python, n8n, Power Automate', '100%')}
+
+<br>
+
+${pic('sec-ouvindo', 'ouvindo agora', '100%')}
+
+${pic('ouvindo', 'BACKSTAGE — Matuê, álbum XTRANHO (2025)', '100%', 'https://open.spotify.com/search/Matu%C3%AA%20BACKSTAGE')}
+
+<br>
+
+${pic('contato', `bora conversar? ${EMAIL}`, '100%', `mailto:${EMAIL}`)}
+`;
+writeFileSync(README, md, 'utf8');
+console.log('README.md atualizado');

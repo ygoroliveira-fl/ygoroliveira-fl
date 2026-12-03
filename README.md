@@ -1,15 +1,27 @@
-<p align="center">
-<a href="https://github.com/ygoroliveira-fl"><img src="./src/ascii/hero-61a4c390.svg" width="100%" alt="ygor · analista de dados · transformo dados em decisão: consulta, tratamento, modelagem e painel. Banco de dados e SQL, Power BI, Excel, Python, n8n e Power Automate." /></a>
-<a href="mailto:jonygorodb@gmail.com"><img src="./src/ascii/btn-email-c7427be3.svg" width="156" height="44" alt="Email" /></a>
-<a href="https://www.linkedin.com/in/ygoroliveiraflow/"><img src="./src/ascii/btn-linkedin-74fa1685.svg" width="156" height="44" alt="LinkedIn" /></a>
-<a href="https://www.instagram.com/ygorolivr/"><img src="./src/ascii/btn-instagram-4b956c0e.svg" width="156" height="44" alt="Instagram" /></a>
-<a href="https://github.com/ygoroliveira-fl"><img src="./src/ascii/btn-github-244416b2.svg" width="156" height="44" alt="GitHub" /></a>
-<a href="https://open.spotify.com/search/Matu%C3%AA%20BACKSTAGE"><img src="./src/ascii/btn-spotify-547eae58.svg" width="156" height="44" alt="Spotify" /></a>
-<a href="https://www.instagram.com/dentalflow.tech/"><img src="./src/ascii/proj-dentalflow-f5ac3348.svg" width="100%" alt="DentalFlow.exe · Instagram @dentalflow.tech · gestão de consultório odontológico no Windows: agenda, prontuário, receitas e atestados, offline" /></a>
-<a href="https://github.com/ygoroliveira-fl/kakaw-sweetlab"><img src="./src/ascii/proj-kakaw-7cac8933.svg" width="100%" alt="Power BI · Kakaw Sweetlab · painéis de vendas, custos, margem e estoque de uma confeitaria de brownies artesanais" /></a>
-<a href="https://github.com/ygoroliveira-fl/FLOWBOT-"><img src="./src/ascii/proj-flowbot-ba3cc06c.svg" width="100%" alt="FLOWBOT · bot de música para Discord: fila, playlists, painel com botões e DJ por servidor" /></a>
-<img src="./src/ascii/stack-b5db2a0d.svg" width="100%" alt="Stack: PostgreSQL, MySQL, SQL Server, Power BI, Excel, Power Automate, Python, n8n" />
-<img src="./src/ascii/contributions.svg" width="100%" alt="Contribuições do último ano, desenhadas em ASCII" />
-<a href="https://open.spotify.com/search/Matu%C3%AA%20BACKSTAGE"><img src="./src/ascii/ouvindo-a93049f7.svg" width="100%" alt="Ouvindo agora: BACKSTAGE — Matuê, álbum XTRANHO (2025). Ouvir no Spotify" /></a>
-<a href="mailto:jonygorodb@gmail.com"><img src="./src/ascii/contato-e5dcbdc5.svg" width="100%" alt="bora conversar? vaga, projeto, dados pra analisar ou só trocar ideia — jonygorodb@gmail.com" /></a>
-</p>
+<picture><source media="(prefers-color-scheme: light)" srcset="./src/px/hero-light-f3c1e3d3.svg"><img src="./src/px/hero-dark-93dd99f6.svg" alt="ygor · analista de dados. Transformo dados em decisão: consulta, tratamento, modelagem e painel." width="100%"></picture>
+
+<a href="mailto:jonygorodb@gmail.com"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/link-email-light-da08d64e.svg"><img src="./src/px/link-email-dark-a3c752dd.svg" alt="email"></picture></a>&nbsp;<a href="https://www.linkedin.com/in/ygoroliveiraflow/"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/link-linkedin-light-14171f35.svg"><img src="./src/px/link-linkedin-dark-1d1eba19.svg" alt="linkedin"></picture></a>&nbsp;<a href="https://www.instagram.com/ygorolivr/"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/link-instagram-light-71f57b36.svg"><img src="./src/px/link-instagram-dark-76aab145.svg" alt="instagram"></picture></a>
+
+<br>
+
+<picture><source media="(prefers-color-scheme: light)" srcset="./src/px/sec-projetos-light-a292c5a4.svg"><img src="./src/px/sec-projetos-dark-f2f91a4c.svg" alt="projetos" width="100%"></picture>
+
+<a href="https://www.instagram.com/dentalflow.tech/"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/proj-dentalflow-light-5fc2b143.svg"><img src="./src/px/proj-dentalflow-dark-e625105f.svg" alt="DentalFlow.exe — gestão de consultório odontológico no Windows, offline" width="100%"></picture></a>
+<a href="https://github.com/ygoroliveira-fl/kakaw-sweetlab"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/proj-kakaw-light-6ae9f6af.svg"><img src="./src/px/proj-kakaw-dark-9110d81d.svg" alt="Kakaw Sweetlab — painéis de Power BI de uma confeitaria" width="100%"></picture></a>
+<a href="https://github.com/ygoroliveira-fl/FLOWBOT-"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/proj-flowbot-light-794e16b3.svg"><img src="./src/px/proj-flowbot-dark-e884af32.svg" alt="FLOWBOT — bot de música para Discord" width="100%"></picture></a>
+
+<br>
+
+<picture><source media="(prefers-color-scheme: light)" srcset="./src/px/sec-stack-light-65cef94e.svg"><img src="./src/px/sec-stack-dark-40eaf985.svg" alt="stack" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: light)" srcset="./src/px/stack-light-727d7e8a.svg"><img src="./src/px/stack-dark-52981bbb.svg" alt="SQL, Power BI, Excel, Python, n8n, Power Automate" width="100%"></picture>
+
+<br>
+
+<picture><source media="(prefers-color-scheme: light)" srcset="./src/px/sec-ouvindo-light-54816ada.svg"><img src="./src/px/sec-ouvindo-dark-ace0eb55.svg" alt="ouvindo agora" width="100%"></picture>
+
+<a href="https://open.spotify.com/search/Matu%C3%AA%20BACKSTAGE"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/ouvindo-light-db2f1f5d.svg"><img src="./src/px/ouvindo-dark-f00ebd60.svg" alt="BACKSTAGE — Matuê, álbum XTRANHO (2025)" width="100%"></picture></a>
+
+<br>
+
+<a href="mailto:jonygorodb@gmail.com"><picture><source media="(prefers-color-scheme: light)" srcset="./src/px/contato-light-3cb52e96.svg"><img src="./src/px/contato-dark-2849fd37.svg" alt="bora conversar? jonygorodb@gmail.com" width="100%"></picture></a>
